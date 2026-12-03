@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe Game</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+}
+
+.container {
+    text-align: center;
+    background: white;
+    color: #333;
+    padding: 30px;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 10px 30px #2225;
+}
+
+h1 {
+    color: #764ba2;
+}
+
+#status {
+    font-size: 20px;
+    font-weight: bold;
+    margin: 20px;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.cell {
+    height: 95px;
+    border: none;
+    border-radius: 12px;
+    background: #eeeaff;
+    font-size: 40px;
+    font-weight: bold;
+    color: #764ba2;
+    cursor: pointer;
+}
+
+.cell:hover {
+    background: #ddd3ff;
+}
+
+button:focus-visible {
+    outline: 3px solid #333;
+    outline-offset: 3px;
+}
+
+#restart {
+    margin-top: 25px;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 25px;
+    background: #764ba2;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#restart:hover {
+    background: #5b3585;
+}
+
+footer {
+    margin-top: 20px;
+    color: #777;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>⭕ Tic Tac Toe</h1>
+
+    <p id="status">Player X's Turn</p>
+
+    <div class="board">
+        <button class="cell" aria-label="Cell 1"></button>
+        <button class="cell" aria-label="Cell 2"></button>
+        <button class="cell" aria-label="Cell 3"></button>
+        <button class="cell" aria-label="Cell 4"></button>
+        <button class="cell" aria-label="Cell 5"></button>
+        <button class="cell" aria-label="Cell 6"></button>
+        <button class="cell" aria-label="Cell 7"></button>
+        <button class="cell" aria-label="Cell 8"></button>
+        <button class="cell" aria-label="Cell 9"></button>
+    </div>
+
+    <button id="restart">Restart Game</button>
+
+    <footer>Made with HTML, CSS & JavaScript</footer>
+
+</div>
+
+<script>
+const cells = document.querySelectorAll(".cell");
+const statusText = document.getElementById("status");
+const restartBtn = document.getElementById("restart");
+
+let currentPlayer = "X";
+let gameActive = true;
+
+let board = ["", "", "", "", "", "", "", "", ""];
+
+const winningPatterns = [
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    [0, 4, 8],
+    [2, 4, 6]
+];
+
+function checkWinner() {
+    for (let pattern of winningPatterns) {
+        const [a, b, c] = pattern;
+
+        if (
+            board[a] &&
+            board[a] === board[b] &&
+            board[b] === board[c]
+        ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+function handleClick(event) {
+    const cell = event.target;
+    const index = Array.from(cells).indexOf(cell);
+
+    if (board[index] !== "" || !gameActive) {
+        return;
+    }
+
+    board[index] = currentPlayer;
+    cell.textContent = currentPlayer;
+    cell.disabled = true;
+
+    if (checkWinner()) {
+        statusText.textContent =
+            "🎉 Player " + currentPlayer + " Wins!";
+        gameActive = false;
+        return;
+    }
+
+    if (!board.includes("")) {
+        statusText.textContent = "It's a Draw!";
+        gameActive = false;
+        return;
+    }
+
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+
+    statusText.textContent =
+        "Player " + currentPlayer + "'s Turn";
+}
+
+function restartGame() {
+    board = ["", "", "", "", "", "", "", "", ""];
+    currentPlayer = "X";
+    gameActive = true;
+
+    cells.forEach(cell => {
+        cell.textContent = "";
+        cell.disabled = false;
+    });
+
+    statusText.textContent = "Player X's Turn";
+}
+
+cells.forEach(cell => {
+    cell.addEventListener("click", handleClick);
+});
+
+restartBtn.addEventListener("click", restartGame);
+</script>
+
+</body>
+</html>
